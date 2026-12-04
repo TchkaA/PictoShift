@@ -29,6 +29,11 @@ public class ApiExceptionHandler {
         return problem(HttpStatus.BAD_REQUEST, "Некорректное изображение", exception.getMessage());
     }
 
+    @ExceptionHandler(SteganographyException.class)
+    public ProblemDetail handleSteganography(SteganographyException exception) {
+        return problem(HttpStatus.BAD_REQUEST, "Ошибка стеганографии", exception.getMessage());
+    }
+
     @ExceptionHandler({MissingServletRequestPartException.class, MissingServletRequestParameterException.class})
     public ProblemDetail handleMissingParameter(Exception exception) {
         return problem(HttpStatus.BAD_REQUEST, "Не хватает параметра", exception.getMessage());
