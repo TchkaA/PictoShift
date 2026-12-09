@@ -58,3 +58,31 @@ export async function convertImage(file, targetFormat) {
 
   return response.blob()
 }
+
+/**
+ * POST /api/v1/images/steganography/embed
+ * Прячет текст в изображении и возвращает Blob с PNG.
+ */
+export async function embedMessage(file, message) {
+  const formData = new FormData()
+  formData.append('file', file)
+  formData.append('message', message)
+
+  const response = await request('/images/steganography/embed', { method: 'POST', body: formData })
+
+  return response.blob()
+}
+
+/**
+ * POST /api/v1/images/steganography/extract
+ * Возвращает текст, спрятанный в PNG.
+ */
+export async function extractMessage(file) {
+  const formData = new FormData()
+  formData.append('file', file)
+
+  const response = await request('/images/steganography/extract', { method: 'POST', body: formData })
+  const data = await response.json()
+
+  return data.message
+}

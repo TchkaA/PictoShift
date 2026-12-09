@@ -3,6 +3,7 @@ import { convertImage, getFormats } from './api/client.js'
 import logoMark from './assets/icon/icon-mark.png'
 import DropZone from './components/DropZone.jsx'
 import FormatPicker from './components/FormatPicker.jsx'
+import SteganographyPanel from './components/SteganographyPanel.jsx'
 import Thumb from './components/Thumb.jsx'
 import { CheckIcon, SpinnerIcon, WarningIcon } from './components/icons.jsx'
 
@@ -38,6 +39,7 @@ function App() {
 
   const [previewUrl, setPreviewUrl] = useState('')
   const [resultUrl, setResultUrl] = useState('')
+  const [sourceSize, setSourceSize] = useState(null)
 
   const loadFormats = useCallback(() => {
     let cancelled = false
@@ -73,6 +75,25 @@ function App() {
     setPreviewUrl(url)
     return () => URL.revokeObjectURL(url)
   }, [file])
+
+  // Размеры картинки нужны для расчёта ёмкости LSB: 3 бита на пиксель минус 7 байт заголовка
+  useEffect(() => {
+    if (!previewUrl) {
+      setSourceSize(null)
+      return undefined
+    }
+
+    let cancelled = false
+    const image = new Image()
+    image.onload = () => {
+      if (!cancelled) setSourceSize({ width: image.naturalWidth, height: image.naturalHeight })
+    }
+    image.src = previewUrl
+
+    return () => {
+      cancelled = true
+    }
+  }, [previewUrl])
 
   // Ссылка на сконвертированный файл
   useEffect(() => {
@@ -206,6 +227,13 @@ function App() {
 
   const isConverting = status === 'converting'
 
+  const pngFormat = useMemo(() => formats.find((format) => format.name === 'png') ?? null, [formats])
+
+  const stegoCapacity = useMemo(() => {
+    if (!sourceSize) return null
+    return Math.max(0, Math.floor((sourceSize.width * sourceSize.height * 3) / 8) - 7)
+  }, [sourceSize])
+
   const handleConvert = async () => {
     if (!file || !selectedFormat || isConverting) return
 
@@ -227,6 +255,14 @@ function App() {
     } finally {
       setStatus('idle')
     }
+  }
+
+  const handleEmbedded = (blob) => {
+    setResult({
+      blob,
+      filename: `${baseName(file.name)}.${pngFormat?.extension ?? 'png'}`,
+      format: pngFormat,
+    })
   }
 
   const handleReset = () => {
@@ -333,6 +369,18 @@ function App() {
                   'Конвертировать'
                 )}
               </button>
+
+              {(selectedFormat?.name === 'png' || sourceFormat?.name === 'png') && (
+                <SteganographyPanel
+                  key={previewUrl}
+                  file={file}
+                  canEmbed={selectedFormat?.name === 'png' || sourceFormat?.name === 'png'}
+                  canExtract={sourceFormat?.name === 'png'}
+                  capacity={stegoCapacity}
+                  disabled={isConverting}
+                  onEmbedded={handleEmbedded}
+                />
+              )}
 
               {result && resultUrl && (
                 <div className="result" role="status">

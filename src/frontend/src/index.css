@@ -436,6 +436,86 @@ img {
   color: var(--accent-ink);
 }
 
+/* Стеганография */
+
+.stego {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface-soft);
+}
+
+.stego__title {
+  font-size: 14.5px;
+  font-weight: 650;
+}
+
+.stego__block {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.stego__input {
+  width: 100%;
+  min-height: 76px;
+  padding: 10px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.45;
+  resize: vertical;
+}
+
+.stego__input:focus-visible {
+  border-color: var(--accent);
+  outline: 3px solid rgba(92, 155, 214, 0.45);
+  outline-offset: 1px;
+}
+
+.stego__input:disabled {
+  opacity: 0.7;
+}
+
+.stego__hint {
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+.stego__hint--over {
+  color: var(--danger);
+}
+
+.stego__found {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px;
+  border: 1px solid var(--success-border);
+  border-radius: var(--radius-sm);
+  background: var(--success-bg);
+}
+
+.stego__found-title {
+  color: var(--success);
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.stego__found-text {
+  max-height: 180px;
+  overflow-y: auto;
+  font-size: 13.5px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
 /* Ошибки */
 
 .alert {
