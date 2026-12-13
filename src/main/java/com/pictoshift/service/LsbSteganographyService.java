@@ -1,6 +1,5 @@
 package com.pictoshift.service;
 
-import com.pictoshift.exception.ImageConversionException;
 import com.pictoshift.exception.InvalidImageException;
 import com.pictoshift.exception.SteganographyException;
 import com.pictoshift.model.ConvertedImage;
@@ -9,11 +8,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
-import javax.imageio.ImageIO;
 import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
-import java.io.ByteArrayInputStream;
-import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.ByteBuffer;
@@ -59,7 +55,7 @@ public class LsbSteganographyService implements SteganographyService {
         }
 
         ConvertedImage png = conversionService.convert(source, originalFilename, ImageFormat.PNG.getImageIoName());
-        BufferedImage image = toArgb(read(png.content()));
+        BufferedImage image = toArgb(PngImages.read(png.content()));
         byte[] text = message.getBytes(StandardCharsets.UTF_8);
         int freeBytes = capacityBytes(image) - HEADER_BYTES;
 
@@ -70,7 +66,7 @@ public class LsbSteganographyService implements SteganographyService {
         }
 
         writePayload(image, payload(text));
-        byte[] content = writePng(image);
+        byte[] content = PngImages.write(image);
 
         log.info("В PNG {}×{} скрыто {} байт текста", image.getWidth(), image.getHeight(), text.length);
         return new ConvertedImage(content, ImageFormat.PNG, png.filename());
@@ -168,18 +164,6 @@ public class LsbSteganographyService implements SteganographyService {
         return result;
     }
 
-    private BufferedImage read(byte[] content) {
-        try {
-            BufferedImage image = ImageIO.read(new ByteArrayInputStream(content));
-            if (image == null) {
-                throw new InvalidImageException("Не удалось прочитать изображение. Проверьте, что файл не повреждён.");
-            }
-            return image;
-        } catch (IOException exception) {
-            throw new InvalidImageException("Не удалось прочитать изображение.", exception);
-        }
-    }
-
     private BufferedImage readPng(InputStream source) {
         byte[] content;
         try {
@@ -192,21 +176,11 @@ public class LsbSteganographyService implements SteganographyService {
             throw new SteganographyException("Стеганография поддерживается только для PNG.");
         }
 
-        return read(content);
+        return PngImages.read(content);
     }
 
     private boolean isPng(byte[] content) {
         return content.length >= PNG_SIGNATURE.length
                 && Arrays.equals(content, 0, PNG_SIGNATURE.length, PNG_SIGNATURE, 0, PNG_SIGNATURE.length);
-    }
-
-    private byte[] writePng(BufferedImage image) {
-        ByteArrayOutputStream output = new ByteArrayOutputStream();
-        try {
-            ImageIO.write(image, ImageFormat.PNG.getImageIoName(), output);
-        } catch (IOException exception) {
-            throw new ImageConversionException("Не удалось сохранить PNG со скрытым сообщением.", exception);
-        }
-        return output.toByteArray();
     }
 }
