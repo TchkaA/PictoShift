@@ -60,6 +60,23 @@ export async function convertImage(file, targetFormat) {
 }
 
 /**
+ * POST /api/v1/images/watermark
+ * Наносит водяной знак и возвращает Blob с PNG.
+ */
+export async function applyWatermark(file, { text, color, opacity, position }) {
+  const formData = new FormData()
+  formData.append('file', file)
+  formData.append('text', text)
+  formData.append('color', color)
+  formData.append('opacity', String(opacity))
+  formData.append('position', position)
+
+  const response = await request('/images/watermark', { method: 'POST', body: formData })
+
+  return response.blob()
+}
+
+/**
  * POST /api/v1/images/steganography/embed
  * Прячет текст в изображении и возвращает Blob с PNG.
  */

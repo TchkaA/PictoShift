@@ -5,6 +5,7 @@ import DropZone from './components/DropZone.jsx'
 import FormatPicker from './components/FormatPicker.jsx'
 import SteganographyPanel from './components/SteganographyPanel.jsx'
 import Thumb from './components/Thumb.jsx'
+import WatermarkPanel from './components/WatermarkPanel.jsx'
 import { CheckIcon, SpinnerIcon, WarningIcon } from './components/icons.jsx'
 
 const MAX_FILE_SIZE = 10 * 1024 * 1024
@@ -265,6 +266,14 @@ function App() {
     })
   }
 
+  const handleWatermarked = (blob) => {
+    setResult({
+      blob,
+      filename: `${baseName(file.name)}.${pngFormat?.extension ?? 'png'}`,
+      format: pngFormat,
+    })
+  }
+
   const handleReset = () => {
     setFile(null)
     setResult(null)
@@ -381,6 +390,13 @@ function App() {
                   onEmbedded={handleEmbedded}
                 />
               )}
+
+              <WatermarkPanel
+                key={previewUrl}
+                file={file}
+                disabled={isConverting}
+                onWatermarked={handleWatermarked}
+              />
 
               {result && resultUrl && (
                 <div className="result" role="status">

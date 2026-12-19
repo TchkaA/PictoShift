@@ -516,6 +516,96 @@ img {
   overflow-wrap: anywhere;
 }
 
+/* Водяной знак */
+
+.watermark {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface-soft);
+}
+
+.watermark__title {
+  font-size: 14.5px;
+  font-weight: 650;
+}
+
+.watermark__row {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.watermark__field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.watermark__field--grow {
+  flex: 1;
+}
+
+.watermark__label {
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+.watermark__value {
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+
+.watermark__input,
+.watermark__select {
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  font: inherit;
+  font-size: 14px;
+}
+
+.watermark__input:focus-visible,
+.watermark__select:focus-visible {
+  border-color: var(--accent);
+  outline: 3px solid rgba(92, 155, 214, 0.45);
+  outline-offset: 1px;
+}
+
+.watermark__input:disabled,
+.watermark__select:disabled,
+.watermark__color:disabled,
+.watermark__range:disabled {
+  opacity: 0.7;
+}
+
+.watermark__color {
+  width: 52px;
+  height: 40px;
+  padding: 3px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  cursor: pointer;
+}
+
+.watermark__range {
+  width: 100%;
+  accent-color: var(--accent);
+}
+
+.watermark__hint {
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
 /* Ошибки */
 
 .alert {
