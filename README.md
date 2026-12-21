@@ -8,6 +8,7 @@
 
 - Конвертация PNG, JPEG, GIF, BMP и TIFF.
 - Стеганография для PNG: текст прячется в младшие биты пикселей (LSB) и читается обратно.
+- Водяной знак: текст поверх картинки с выбором цвета, прозрачности и положения.
 - Работает на стандартной библиотеке Java (`ImageIO`), без сторонних графических библиотек.
 - Ограничение размера файла — 10 МБ.
 - Ошибки возвращаются в формате RFC 7807 (`application/problem+json`).
@@ -51,6 +52,7 @@ java -jar target\pictoshift-api-0.0.1-SNAPSHOT.jar
 | `POST` | `/api/v1/images/convert` | Конвертация изображения |
 | `POST` | `/api/v1/images/steganography/embed` | Спрятать текст в изображении (результат — PNG) |
 | `POST` | `/api/v1/images/steganography/extract` | Прочитать текст, спрятанный в PNG |
+| `POST` | `/api/v1/images/watermark` | Нанести текстовый водяной знак (результат — PNG) |
 
 `POST /api/v1/images/convert` принимает `multipart/form-data`:
 
@@ -112,6 +114,27 @@ curl.exe -F "file=@C:\images\hidden.png" `
          http://localhost:8080/api/v1/images/steganography/extract
 ```
 
+### Водяной знак
+
+`POST /api/v1/images/watermark` принимает `multipart/form-data`:
+
+- `file` — исходное изображение любого поддерживаемого формата;
+- `text` — текст знака в одну строку (обязательный);
+- `color` — цвет в формате `#RRGGBB`, по умолчанию `#ffffff`;
+- `opacity` — прозрачность от 0 (не видно) до 1 (непрозрачный), по умолчанию `0.5`;
+- `position` — `top_left`, `top_right`, `center`, `bottom_left`, `bottom_right`,
+  по умолчанию `bottom_right`.
+
+Ответ — PNG с нанесённым текстом. Размер шрифта подбирается от ширины картинки,
+длинный текст ужимается, чтобы не вылезти за края.
+
+```powershell
+curl.exe -F "file=@C:\images\photo.jpg" -F "text=© MaevDev" `
+         -F "color=#ffffff" -F "opacity=0.4" -F "position=bottom_right" `
+         http://localhost:8080/api/v1/images/watermark `
+         --output marked.png
+```
+
 ## Как устроена стеганография
 
 Текст пишется в младшие биты каналов R, G и B — по одному биту на канал. Альфа-канал не трогается,
@@ -156,6 +179,17 @@ service/SteganographyService       — интерфейс скрытия и чт
     v
 service/LsbSteganographyService    — LSB в пикселях; PNG готовит ImageConversionService
 
+controller/WatermarkController     — REST-контракт водяного знака
+    |
+    v
+service/WatermarkService           — интерфейс нанесения знака
+    |
+    v
+service/Graphics2DWatermarkService — текст поверх картинки через Graphics2D
+model/Watermark, WatermarkPosition — параметры знака и их разбор
+
+service/PngImages                  — общее чтение и запись PNG для обоих сервисов
+
 Исключения из любого слоя -> exception/ApiExceptionHandler -> RFC 7807
 config/OpenApiConfig              — описание API для Swagger UI
 ```
@@ -163,7 +197,7 @@ config/OpenApiConfig              — описание API для Swagger UI
 Пакеты:
 
 - `controller` — контроллеры и DTO ответов;
-- `service` — интерфейсы и реализации конвертации и стеганографии;
+- `service` — интерфейсы и реализации конвертации, стеганографии и водяного знака;
 - `model` — предметные модели;
 - `exception` — исключения и единый обработчик ошибок;
 - `config` — конфигурация OpenAPI.
@@ -182,7 +216,8 @@ config/OpenApiConfig              — описание API для Swagger UI
   Формат сразу появится в `GET /api/v1/formats`; менять контроллер не нужно.
 - **Другая реализация конвертации.** Реализовать `ImageConversionService` и пометить класс `@Service`
   (например, для библиотеки с поддержкой WebP/AVIF). Контроллер зависит от интерфейса, а не от реализации.
-- **Дополнительная обработка** (ресайз, водяной знак) добавляется в реализацию сервиса или отдельным декоратором.
+- **Дополнительная обработка** (ресайз, рамки) добавляется отдельным сервисом по образцу
+  `WatermarkService`: свой контроллер, своя модель параметров, общий `PngImages` для ввода-вывода.
 
 ## Ограничения
 
@@ -194,3 +229,6 @@ config/OpenApiConfig              — описание API для Swagger UI
 - Скрытый текст переживает пересохранение в PNG, но теряется при конвертации в JPEG, BMP или GIF,
   при ресайзе и при повторном сжатии в графическом редакторе.
 - Шифрования нет: спрятанный текст читается без пароля.
+- Водяной знак — одна строка текста без переносов, шрифт подбирается автоматически и не настраивается.
+- Результат водяного знака всегда PNG, даже если исходник был JPEG.
+- Водяной знак наносится поверх пикселей и не защищён от удаления: это пометка, а не защита от копирования.
