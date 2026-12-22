@@ -381,7 +381,7 @@ function App() {
 
               {(selectedFormat?.name === 'png' || sourceFormat?.name === 'png') && (
                 <SteganographyPanel
-                  key={previewUrl}
+                  key={`stego-${previewUrl}`}
                   file={file}
                   canEmbed={selectedFormat?.name === 'png' || sourceFormat?.name === 'png'}
                   canExtract={sourceFormat?.name === 'png'}
@@ -392,7 +392,7 @@ function App() {
               )}
 
               <WatermarkPanel
-                key={previewUrl}
+                key={`watermark-${previewUrl}`}
                 file={file}
                 disabled={isConverting}
                 onWatermarked={handleWatermarked}
